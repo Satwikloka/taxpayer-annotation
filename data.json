@@ -1,0 +1,23 @@
+{
+  "taxpayer": {
+    "name": "Satwik Kumar",
+    "ssn": "123456789"
+  },
+  "filingStatus": "SINGLE",
+  "dependents": [
+    { "name": "Asha Kumar", "ssn": "987654321", "relationship": "Daughter" },
+    { "name": "Ravi Kumar", "ssn": "456789123", "relationship": "Son" }
+  ],
+  "income": {
+    "w2": [
+      { "employer": "Zithara Technologies", "wages": 62000 },
+      { "employer": "UltraStream Pty Ltd", "wages": 23000 }
+    ],
+    "wagesTotal": 85000,
+    "taxableInterest": 640,
+    "otherIncome": -1234.5
+  },
+  "signature": {
+    "date": "2026-07-06"
+  }
+}

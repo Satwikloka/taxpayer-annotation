@@ -1,0 +1,160 @@
+{
+  "meta": {
+    "specVersion": "1.0",
+    "formId": "IRS-1040-MOCK",
+    "taxYear": 2025,
+    "revision": "2025-12",
+    "units": "pt",
+    "origin": "top-left",
+    "pageSize": { "w": 612, "h": 792 }
+  },
+  "defaults": {
+    "font": "Helvetica",
+    "size": 10,
+    "color": "#000000"
+  },
+  "fields": [
+    {
+      "id": "taxpayer_name",
+      "label": "Name",
+      "type": "text",
+      "page": 1,
+      "rect": { "x": 44, "y": 88, "w": 272, "h": 14 },
+      "bind": "$.taxpayer.name",
+      "format": { "align": "left" },
+      "overflow": "shrink"
+    },
+    {
+      "id": "taxpayer_ssn",
+      "label": "Social security number",
+      "type": "comb",
+      "page": 1,
+      "cells": 9,
+      "rect": { "x": 340, "y": 84, "w": 126, "h": 22 },
+      "bind": "$.taxpayer.ssn"
+    },
+    {
+      "id": "status_single",
+      "label": "Filing status: Single",
+      "type": "checkbox",
+      "page": 1,
+      "rect": { "x": 140, "y": 127, "w": 10, "h": 10 },
+      "bind": "$.filingStatus",
+      "checkedWhen": { "equals": "SINGLE" },
+      "mark": "X"
+    },
+    {
+      "id": "status_mfj",
+      "label": "Filing status: Married filing jointly",
+      "type": "checkbox",
+      "page": 1,
+      "rect": { "x": 210, "y": 127, "w": 10, "h": 10 },
+      "bind": "$.filingStatus",
+      "checkedWhen": { "equals": "MFJ" },
+      "mark": "X"
+    },
+    {
+      "id": "status_mfs",
+      "label": "Filing status: Married filing separately",
+      "type": "checkbox",
+      "page": 1,
+      "rect": { "x": 300, "y": 127, "w": 10, "h": 10 },
+      "bind": "$.filingStatus",
+      "checkedWhen": { "equals": "MFS" },
+      "mark": "X"
+    },
+    {
+      "id": "status_hoh",
+      "label": "Filing status: Head of household",
+      "type": "checkbox",
+      "page": 1,
+      "rect": { "x": 390, "y": 127, "w": 10, "h": 10 },
+      "bind": "$.filingStatus",
+      "checkedWhen": { "equals": "HOH" },
+      "mark": "X"
+    },
+    {
+      "id": "status_qss",
+      "label": "Filing status: Qualifying surviving spouse",
+      "type": "checkbox",
+      "page": 1,
+      "rect": { "x": 470, "y": 127, "w": 10, "h": 10 },
+      "bind": "$.filingStatus",
+      "checkedWhen": { "equals": "QSS" },
+      "mark": "X"
+    },
+    {
+      "id": "dependents",
+      "label": "Dependents table",
+      "type": "table",
+      "page": 1,
+      "bind": "$.dependents[*]",
+      "maxRows": 4,
+      "rowOffsetY": 24,
+      "columns": [
+        {
+          "id": "dep_name",
+          "type": "text",
+          "rect": { "x": 44, "y": 200, "w": 192, "h": 12 },
+          "bind": "@.name",
+          "format": { "align": "left" },
+          "overflow": "shrink"
+        },
+        {
+          "id": "dep_ssn",
+          "type": "comb",
+          "cells": 9,
+          "rect": { "x": 260, "y": 196, "w": 108, "h": 18 },
+          "bind": "@.ssn"
+        },
+        {
+          "id": "dep_relationship",
+          "type": "text",
+          "rect": { "x": 394, "y": 200, "w": 142, "h": 12 },
+          "bind": "@.relationship",
+          "format": { "align": "left" },
+          "overflow": "shrink"
+        }
+      ]
+    },
+    {
+      "id": "wages_1a",
+      "label": "Line 1a — Wages, salaries, tips",
+      "type": "currency",
+      "page": 1,
+      "rect": { "x": 444, "y": 305, "w": 112, "h": 14 },
+      "bind": "$.income.wagesTotal",
+      "format": { "decimals": 0, "thousands": true, "negative": "parens", "align": "right" },
+      "overflow": "shrink"
+    },
+    {
+      "id": "interest_2b",
+      "label": "Line 2b — Taxable interest",
+      "type": "currency",
+      "page": 1,
+      "rect": { "x": 444, "y": 335, "w": 112, "h": 14 },
+      "bind": "$.income.taxableInterest",
+      "format": { "decimals": 0, "thousands": true, "negative": "parens", "align": "right" },
+      "overflow": "shrink"
+    },
+    {
+      "id": "other_income_8",
+      "label": "Line 8 — Other income",
+      "type": "currency",
+      "page": 1,
+      "rect": { "x": 444, "y": 365, "w": 112, "h": 14 },
+      "bind": "$.income.otherIncome",
+      "format": { "decimals": 2, "thousands": true, "negative": "parens", "align": "right" },
+      "overflow": "shrink"
+    },
+    {
+      "id": "signature_date",
+      "label": "Signature date",
+      "type": "date",
+      "page": 1,
+      "rect": { "x": 44, "y": 425, "w": 122, "h": 14 },
+      "bind": "$.signature.date",
+      "format": { "dateFormat": "MM/DD/YYYY", "align": "left" }
+    }
+  ]
+}

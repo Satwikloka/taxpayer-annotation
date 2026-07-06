@@ -1,0 +1,130 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/tax-form-annotation.schema.json",
+  "title": "Tax Form Annotation",
+  "description": "Declarative annotation of fields/boxes on a U.S. tax form. A renderer consumes this file, a taxpayer data JSON, and the blank form PDF to print values into boxes.",
+  "type": "object",
+  "required": ["meta", "fields"],
+  "additionalProperties": false,
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["specVersion", "formId", "taxYear", "revision", "units", "origin"],
+      "additionalProperties": false,
+      "properties": {
+        "specVersion": { "type": "string", "description": "Version of THIS spec the file conforms to." },
+        "formId": { "type": "string", "description": "Stable identifier of the government form, e.g. IRS-1040." },
+        "taxYear": { "type": "integer", "minimum": 1900 },
+        "revision": { "type": "string", "description": "Form layout revision this annotation was measured against. A renderer MUST refuse a mismatched template." },
+        "units": { "enum": ["pt"], "description": "PDF points (1/72 inch)." },
+        "origin": { "enum": ["top-left"], "description": "Coordinate origin. Renderers convert to PDF-native bottom-left." },
+        "pageSize": {
+          "type": "object",
+          "required": ["w", "h"],
+          "properties": { "w": { "type": "number" }, "h": { "type": "number" } }
+        }
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "font": { "type": "string" },
+        "size": { "type": "number", "exclusiveMinimum": 0 },
+        "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+      }
+    },
+    "fields": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/field" }
+    }
+  },
+  "definitions": {
+    "rect": {
+      "type": "object",
+      "required": ["x", "y", "w", "h"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "number", "minimum": 0 },
+        "y": { "type": "number", "minimum": 0 },
+        "w": { "type": "number", "exclusiveMinimum": 0 },
+        "h": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "align": { "enum": ["left", "right", "center"] },
+        "decimals": { "type": "integer", "minimum": 0 },
+        "thousands": { "type": "boolean" },
+        "negative": { "enum": ["parens", "minus"] },
+        "dateFormat": { "enum": ["MM/DD/YYYY", "MM-DD-YYYY", "YYYY-MM-DD"] },
+        "font": { "type": "string" },
+        "size": { "type": "number", "exclusiveMinimum": 0 },
+        "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+      }
+    },
+    "columnField": {
+      "type": "object",
+      "required": ["id", "type", "rect", "bind"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "enum": ["text", "currency", "date", "comb"] },
+        "rect": { "$ref": "#/definitions/rect" },
+        "bind": {
+          "type": "string",
+          "pattern": "^@\\.",
+          "description": "Relative binding into the current row item, e.g. @.name"
+        },
+        "cells": { "type": "integer", "minimum": 2 },
+        "format": { "$ref": "#/definitions/format" },
+        "overflow": { "enum": ["shrink", "clip", "error"] }
+      }
+    },
+    "field": {
+      "type": "object",
+      "required": ["id", "type", "page", "bind"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "description": "Unique within the file." },
+        "label": { "type": "string", "description": "Human-readable name; documentation only." },
+        "type": { "enum": ["text", "currency", "date", "checkbox", "comb", "table"] },
+        "page": { "type": "integer", "minimum": 1 },
+        "rect": { "$ref": "#/definitions/rect" },
+        "bind": {
+          "type": "string",
+          "pattern": "^\\$",
+          "description": "JSONPath into the taxpayer data, e.g. $.income.w2[0].wages"
+        },
+        "format": { "$ref": "#/definitions/format" },
+        "overflow": { "enum": ["shrink", "clip", "error"], "description": "What a renderer does when the value doesn't fit the rect." },
+        "cells": { "type": "integer", "minimum": 2, "description": "comb only: number of equal cells the rect divides into." },
+        "checkedWhen": {
+          "type": "object",
+          "required": ["equals"],
+          "additionalProperties": false,
+          "properties": { "equals": {} },
+          "description": "checkbox only: mark is drawn iff resolved value equals this."
+        },
+        "mark": { "type": "string", "maxLength": 1, "description": "checkbox only: glyph to draw. Default X." },
+        "maxRows": { "type": "integer", "minimum": 1, "description": "table only." },
+        "rowOffsetY": { "type": "number", "exclusiveMinimum": 0, "description": "table only: vertical distance between row baselines." },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/columnField" },
+          "description": "table only: column templates positioned for row 0."
+        }
+      },
+      "allOf": [
+        { "if": { "not": { "properties": { "type": { "const": "table" } } } }, "then": { "required": ["rect"] } },
+        { "if": { "properties": { "type": { "const": "comb" } } }, "then": { "required": ["cells"] } },
+        { "if": { "properties": { "type": { "const": "checkbox" } } }, "then": { "required": ["checkedWhen"] } },
+        { "if": { "properties": { "type": { "const": "table" } } }, "then": { "required": ["maxRows", "rowOffsetY", "columns"] } }
+      ]
+    }
+  }
+}
